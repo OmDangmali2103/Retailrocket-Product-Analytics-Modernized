@@ -1,69 +1,64 @@
-# Product Funnel, Conversion & Customer Retention Analytics
+# Retailrocket Product Analytics — Modernized
 
-An end-to-end e-commerce product analytics project using **Python, PostgreSQL, SQL, Power BI, and DAX** to investigate customer behaviour, product funnel progression, conversion time, customer retention, and product performance.
+An end-to-end e-commerce analytics project modernized with **Snowflake, dbt Core, SQL, and Power BI**. The project transforms event-level retail interaction data into validated analytical models covering product funnel progression, conversion time, customer cohort retention, and product performance.
 
-The project analyses the [Retailrocket E-commerce Dataset](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) to identify behavioural patterns and translate event-level data into actionable product and business insights.
+The modernized implementation builds on the original Retailrocket Product Analytics project while preserving the original work separately.
 
 ---
 
-
-
 ## Project Lineage
-
-This repository is the modernized continuation of my original Retailrocket Product Analytics project.
 
 **Original project:** [Retailrocket Product Analytics](https://github.com/OmDangmali2103/Retailrocket-Product-Analytics)
 
-The original repository is preserved separately and contains the initial analytics implementation. This repository extends that work with a modernized analytical pipeline using Snowflake and dbt Core, along with a redesigned Power BI dashboard and validated analytical marts.
+**Modernized project:** [Retailrocket Product Analytics — Modernized](https://github.com/OmDangmali2103/Retailrocket-Product-Analytics-Modernized)
 
+The original repository contains the initial analytical implementation. This repository presents the modernization using Snowflake as the data warehouse, dbt Core for transformation and testing, and Power BI for reporting.
 
+The original repository is preserved separately and has not been replaced by this implementation.
 
 ## 1. Project Overview
 
-E-commerce businesses need to understand how customers interact with products, where potential customers drop out of the purchasing journey, how long conversions take, and whether customers return over time.
+E-commerce businesses need to understand how visitors interact with products, where purchasing journeys lose momentum, how long conversions take, and how visitor activity changes over time.
 
-This project examines these questions through an analytical workflow covering:
+This project modernizes the analytical workflow by introducing a structured transformation layer and independently validated analytical outputs.
 
-- Exploratory data analysis and data-quality investigation using Python.
-- Event-level duplicate identification and removal.
-- Sequential product funnel analysis using PostgreSQL and SQL.
-- Conversion-time distribution analysis.
-- Monthly customer cohort and retention analysis.
-- Product-level funnel performance and opportunity analysis.
-- Dashboard data preparation using SQL, Python, and DAX.
-- Interactive reporting and visualisation using Power BI.
+The modernized workflow covers:
 
-**Primary objective:** Convert raw e-commerce interaction data into reliable analytical outputs that help evaluate customer behaviour, purchasing progression, and product performance.
+- Loading event data into Snowflake.
+- Staging and deduplicating event records.
+- Building intermediate visitor–product event models with dbt.
+- Developing analytical marts for funnel, conversion-time, retention, and product-performance analysis.
+- Validating transformation outputs and analytical results.
+- Exporting analytical marts for Power BI.
+- Developing a four-page interactive dashboard.
 
-## 2. Business Questions
+**Primary objective:** Build a reliable and maintainable analytical pipeline that converts raw e-commerce events into business-oriented product analytics.
 
-The analysis addresses the following questions:
+## 2. Technology Stack
 
-1. How do visitors progress from viewing a product to adding it to their cart and purchasing it?
-2. At which stage does the largest product-level funnel drop-off occur?
-3. How long does it take for a visitor to move from viewing a product to adding it to their cart, and from carting to purchasing?
-4. How does customer activity and retention change across monthly cohorts?
-5. Which products attract the most views, and which demonstrate stronger observed purchase conversion?
-6. What data-quality limitations should be considered before making business decisions?
+| Technology | Application |
+|---|---|
+| Snowflake | Cloud data warehouse and analytical storage |
+| SQL | Data transformation and analytical logic |
+| dbt Core | Model development, dependency management, and testing |
+| dbt Snowflake adapter | Snowflake connectivity from dbt |
+| Power BI | Interactive dashboard and reporting |
+| Python | Supporting data inspection, validation, and export workflows |
+| Pandas and NumPy | Data manipulation and numerical analysis |
+| Jupyter Notebook | Exploratory analysis and supporting workflows |
+| Git and GitHub | Version control and project documentation |
+
+**Architecture:** Snowflake stores the source events and transformed analytical data. dbt manages the staging, intermediate, and mart layers. The five exported marts are imported into Power BI for reporting.
 
 ## 3. Dataset
 
-**Source:** Retailrocket E-commerce Dataset, available on [Kaggle](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset).
+**Source:** [Retailrocket E-commerce Dataset on Kaggle](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset)
 
-The dataset contains anonymised e-commerce interaction events, item properties, and product category information.
+The dataset contains anonymised e-commerce interaction events, product-property records, and product category information.
 
-### Dataset files
+### Source event fields
 
-| File | Description |
-|---|---|
-| `events.csv` | Visitor interactions, including views, add-to-cart events, and transactions |
-| `item_properties_part1.csv` | Product property records |
-| `item_properties_part2.csv` | Additional product property records |
-| `category_tree.csv` | Product category hierarchy |
-
-### Events dataset columns
-
-| Column | Description |
+| Field | Description |
 |---|---|
 | `timestamp` | Event timestamp stored as Unix milliseconds |
 | `visitorid` | Anonymised visitor identifier |
@@ -71,143 +66,149 @@ The dataset contains anonymised e-commerce interaction events, item properties, 
 | `itemid` | Product identifier |
 | `transactionid` | Transaction identifier, where available |
 
-Raw dataset files are not included in this repository because of their size and dataset redistribution considerations. Refer to the original dataset source for access.
+The raw event table used for the modernized pipeline is:
 
-## 4. Technology Stack
+`RETAILROCKET_ANALYTICS.LANDING.EVENTS_RAW`
 
-| Technology | Application |
+Raw dataset files are not included in this repository. Refer to the original dataset source for access.
+
+## 4. Modernized Data Architecture
+
+The project follows a layered analytical architecture.
+
+```text
+Retailrocket Source Dataset
+            |
+            v
+      Snowflake
+         LANDING
+            |
+            v
+       dbt Staging
+        STG_EVENTS
+            |
+            v
+    dbt Intermediate
+  Visitor–Product Events
+            |
+            v
+       dbt Marts
+    -------------------
+    |        |        |
+  Funnel  Conversion  Cohort
+    |        |        |
+    |   Product Performance
+    |        |
+    -------------------
+            |
+            v
+     Exported CSV Marts
+            |
+            v
+        Power BI
+     Four Dashboard Pages
+```
+
+### Layer responsibilities
+
+**Landing layer**
+
+Stores the source event data in Snowflake.
+
+**Staging layer**
+
+Standardises the source event structure and removes exact duplicate records.
+
+**Intermediate layer**
+
+Identifies the first qualifying product view, first cart event after the view, and first transaction after the qualifying cart event for each visitor–product pair.
+
+**Marts layer**
+
+Produces business-oriented analytical datasets for Power BI and further analysis.
+
+## 5. dbt Models
+
+The dbt project is located at:
+
+`dbt/retailrocket_dbt/`
+
+It contains nine transformation models.
+
+### Staging model
+
+| Model | Purpose |
 |---|---|
-| Python | Exploratory analysis, data-quality investigation, duplicate removal, and export automation |
-| Pandas | Data manipulation, aggregation, and analysis |
-| NumPy | Numerical operations |
-| PostgreSQL | Analytical data storage and SQL execution |
-| SQL | Funnel, conversion-time, retention, and product-performance analysis |
-| SQLAlchemy | Python-to-PostgreSQL connectivity |
-| Power BI | Interactive dashboard development |
-| DAX | Monthly activity calculations and dashboard metrics |
-| Jupyter Notebook | Reproducible analytical workflow |
-| Git & GitHub | Version control and project documentation |
+| `stg_events` | Standardises event records and removes exact duplicates |
 
-## 5. Analytical Workflow
+### Intermediate models
 
-### Stage 1 — Dataset Inspection and Exploratory Analysis
-
-Notebook: `notebooks/01_dataset_inspection.ipynb`
-
-Activities:
-
-- Inspected dataset structure, columns, data types, and sample records.
-- Examined missing values and exact duplicate records.
-- Analysed event distributions and visitor activity.
-- Investigated transaction identifiers and transaction-level product relationships.
-- Examined repeated product records within transactions.
-- Compared user-level event overlap with sequential product-level conversion.
-- Investigated chronological visitor journeys.
-- Evaluated conversion-window sensitivity across 1-hour, 24-hour, and 7-day intervals.
-
-This stage established the dataset's analytical structure and identified important limitations in interpreting event-level behaviour.
-
-### Stage 2 — Data Quality and Cleaning
-
-Notebook: `notebooks/02_data_cleaning.ipynb`
-
-Activities:
-
-- Loaded the events dataset with explicitly specified data types.
-- Identified exact duplicate event records.
-- Removed exact duplicate rows while retaining the first occurrence.
-- Validated the resulting row count and remaining duplicate count.
-- Audited missing values and event distributions.
-- Processed large item-property files in chunks to examine row counts, missing values, timestamps, and property diversity.
-- Investigated category hierarchy integrity, duplicate category identifiers, and invalid parent references.
-
-The events cleaning operation specifically removes exact duplicate records. It does not imply that every missing value or potential data anomaly was removed.
-
-The original raw files remain unchanged.
-
-### Stage 3 — PostgreSQL and SQL Analysis
-
-SQL scripts are maintained in the `sql/` directory.
-
-| SQL file | Analysis |
+| Model | Purpose |
 |---|---|
-| `02_product_funnel.sql` | Sequential visitor–product funnel |
-| `03_conversion_time.sql` | Time between qualifying conversion stages |
-| `04_customer_retention.sql` | Monthly cohort retention |
-| `05_product_performance.sql` | Product-level funnel performance |
-| `06_product_opportunity_analysis.sql` | Product opportunity ranking |
+| `int_visitor_item_first_view` | First recorded view for each visitor–product pair |
+| `int_visitor_item_first_cart` | First qualifying cart event after the first view |
+| `int_visitor_item_first_transaction` | First qualifying transaction after the first cart event |
 
-The SQL analysis uses common table expressions, joins, aggregation, conditional logic, date functions, and window-independent percentile calculations.
+### Analytical marts
 
-#### Product funnel methodology
+| Mart | Purpose |
+|---|---|
+| `mart_product_funnel` | Product interaction and sequential conversion metrics |
+| `mart_conversion_time` | Time between qualifying conversion stages and cumulative conversion windows |
+| `mart_cohort_retention` | Monthly visitor cohort retention |
+| `mart_product_performance` | Product-level views, carts, purchases, and conversion rates |
+| `mart_product_opportunity` | Ranking of products meeting the opportunity eligibility criteria |
 
-The funnel is constructed at the **visitor–product pair** level:
+## 6. Analytical Methodology
 
-1. Identify the first recorded product view for each visitor and product.
-2. Identify the first add-to-cart event occurring after that view.
-3. Identify the first transaction event occurring after the qualifying cart event.
+### Product funnel
 
-This ensures that a cart or transaction is counted only when the required preceding event exists for the same visitor–product pair.
+The funnel is calculated at the **visitor–product pair** level rather than the unique visitor level.
 
-#### Conversion-time analysis
+The qualifying sequence is:
 
-Measures elapsed time between:
+1. First recorded product view.
+2. First add-to-cart event occurring after that view.
+3. First transaction occurring after the qualifying cart event.
+
+A cart or purchase is included only when the required preceding event exists for the same visitor and product.
+
+### Conversion-time analysis
+
+The project measures elapsed time between:
 
 - Product view and qualifying add-to-cart event.
 - Qualifying add-to-cart event and subsequent transaction.
 
-The analysis reports average, median, P90, P95, and maximum conversion times.
+The mart includes average, median, P90, P95, and maximum conversion times.
 
-#### Customer retention methodology
+It also evaluates cumulative conversion windows of one hour, 24 hours, and seven days.
+
+### Cohort retention
 
 - Cohort month is based on the visitor's first observed activity month.
 - Any recorded event qualifies as activity.
-- Monthly retention is calculated by comparing active visitors in each activity month with the original cohort size.
+- Retention is calculated as active visitors in an activity month divided by the original cohort size.
+- The `AGE` field represents the number of months since the cohort's initial activity month.
 
-#### Product performance
+This is an observed-activity cohort, not a registration or signup cohort.
 
-Products are evaluated using:
+### Product performance and opportunity
+
+Product-level performance is evaluated using:
 
 - Viewed visitor–product pairs.
 - Carted visitor–product pairs.
 - Purchased visitor–product pairs.
-- View-to-cart conversion rate.
-- View-to-purchase conversion rate.
+- View-to-cart conversion.
+- Cart-to-purchase conversion.
+- View-to-purchase conversion.
 
-The opportunity analysis applies a minimum threshold of 100 viewed visitor–product pairs before ranking products.
+The opportunity analysis considers products with at least 100 viewed visitor–product pairs and at least one purchased pair. Eligible products are ranked by purchase volume and view-to-purchase conversion.
 
-### Stage 4 — Dashboard Data Preparation
+## 7. Key Analytical Results
 
-The dashboard datasets are stored in `Dashboard/Dashboard Data/`.
-
-| Export file | Source |
-|---|---|
-| `funnel_summary.csv` | PostgreSQL — `02_product_funnel.sql` |
-| `conversion_time.csv` | PostgreSQL — `03_conversion_time.sql` |
-| `cohort_retention.csv` | PostgreSQL — `04_customer_retention.sql` |
-| `monthly_activity.csv` | Power BI DAX |
-| `product_performance.csv` | PostgreSQL — `05_product_performance.sql`, exported through Python |
-
-Notebook `notebooks/06_export_dashboard_data.ipynb` uses SQLAlchemy to connect to PostgreSQL and exports product-performance results in batches. It validates the expected row count before replacing the final CSV.
-
-### Stage 5 — Power BI Dashboard
-
-The Power BI report is available at:
-
-`Dashboard/Product Analysis Dashboard.pbix`
-
-The report contains four analytical pages:
-
-1. **Executive Overview** — High-level view of product interactions and business performance.
-2. **Conversion Funnel** — Visitor–product progression across views, carts, and purchases.
-3. **Customer Retention** — Monthly cohort activity and retention patterns.
-4. **Product Performance** — Product-level engagement and observed conversion performance.
-
-The report combines SQL-generated analytical datasets with DAX-based dashboard calculations.
-
-## 6. Key Analytical Findings
-
-The following figures are based on the exported analytical datasets.
+The following results are based on the validated modernized analytical marts.
 
 ### Product funnel
 
@@ -216,80 +217,143 @@ The following figures are based on the exported analytical datasets.
 | Viewed visitor–product pairs | 2,132,127 |
 | Carted visitor–product pairs | 45,804 |
 | Purchased visitor–product pairs | 16,695 |
-| Unique visitors with views | 1,404,179 |
-| Unique visitors with carts | 30,344 |
-| Unique visitors with purchases | 9,641 |
 | View-to-cart conversion | 2.15% |
 | Cart-to-purchase conversion | 36.45% |
 | View-to-purchase conversion | 0.78% |
 
-**Interpretation:** The largest proportional drop-off occurs between product views and qualifying cart additions. This indicates an area worth investigating through product-page usability, product information, pricing, and add-to-cart experience analysis. These are potential investigation areas, not proven causes.
+**Interpretation:** The largest proportional drop-off occurs between product views and qualifying cart additions. This identifies an area for further investigation, but the available data does not establish the cause of the drop-off.
 
-### Conversion time
+### Conversion-time results
 
 | Conversion stage | Average | Median | P90 | P95 |
 |---|---:|---:|---:|---:|
 | View to Cart | 14.82 hours | 0.02 hours | 1.88 hours | 34.56 hours |
 | Cart to Purchase | 5.83 hours | 0.07 hours | 0.84 hours | 4.45 hours |
 
-The difference between average and median conversion time indicates a right-skewed distribution, with a smaller number of long conversion intervals increasing the average.
+The difference between average and median conversion time indicates a right-skewed distribution, where some long conversion intervals increase the average.
 
-### Customer retention
+### Cumulative conversion windows
+
+| Window | Purchased pairs | Conversion of viewed pairs |
+|---|---:|---:|
+| Within 1 hour | 12,897 | 0.60% |
+| Within 24 hours | 15,064 | 0.71% |
+| Within 7 days | 16,066 | 0.75% |
+
+These windows are cumulative, not mutually exclusive.
+
+### Cohort retention
 
 The May 2015 first-observed activity cohort contains 307,574 visitors.
 
 Its Month 1 retention rate is **4.76%**.
 
-Retention should be interpreted as continued observed activity, not confirmed customer loyalty or repeat purchasing.
+Retention represents continued observed activity, not necessarily repeat purchasing or confirmed customer loyalty.
 
-### Product performance
+### Product analysis
 
-The product analysis evaluates product engagement and sequential purchase conversion. The opportunity analysis focuses on products with at least 100 viewed visitor–product pairs to reduce the influence of very small observation counts.
+The product-performance mart contains 234,838 product records. The opportunity mart contains 1,418 eligible products after applying the minimum view and purchase criteria.
 
-A high conversion rate does not necessarily indicate high revenue, profitability, or commercial value because the available event data does not provide a reliable order-value model.
+## 8. Data Quality and Validation
 
-## 7. Metric Definitions and Methodological Considerations
+Data quality and reconciliation were important parts of the modernization process.
 
-| Metric | Definition |
-|---|---|
-| Viewed pairs | Distinct visitor–product pairs with a recorded view |
-| Carted pairs | Distinct visitor–product pairs with a cart event after a recorded view |
-| Purchased pairs | Distinct visitor–product pairs with a transaction after the qualifying cart event |
-| View-to-cart rate | Carted pairs divided by viewed pairs |
-| Cart-to-purchase rate | Purchased pairs divided by carted pairs |
-| View-to-purchase rate | Purchased pairs divided by viewed pairs |
-| Monthly cohort retention | Active visitors in a cohort's activity month divided by the original cohort size |
+### Source and staging checks
 
-### Important limitations
+| Check | Result |
+|---|---:|
+| Raw event rows | 2,756,101 |
+| Exact duplicate rows identified | 460 |
+| Staged event rows after deduplication | 2,755,641 |
 
-1. **Visitor–product pair versus visitor:** Funnel conversion rates use visitor–product pairs as their denominator and numerator. Distinct visitor counts are reported separately and should not be confused with pair-level conversion rates.
-2. **Observed event sequence:** The funnel requires chronological view → add-to-cart → transaction events for the same visitor and product.
-3. **Conversion window:** The final SQL funnel does not impose a maximum time interval between qualifying events. Long gaps can therefore be included.
-4. **Cohort definition:** First observed activity is used as a proxy for cohort entry because actual registration dates are unavailable.
-5. **Retention interpretation:** Any recorded event counts as activity. Retention does not necessarily represent repeat purchases.
-6. **Incomplete observation period:** The final observed cohort activity month may not have complete future follow-up.
-7. **Missing business context:** Acquisition channel, device, customer demographics, and reliable order-value information are not available in the event data.
-8. **No causal inference:** Observed associations and conversion patterns do not establish why customers behave in a particular way.
+Deduplication removes exact full-row duplicates. It does not collapse legitimate repeated interactions by the same visitor and product.
 
-## 8. Repository Structure
+### dbt validation
+
+The complete dbt build completed successfully:
+
+| Status | Result |
+|---|---:|
+| Models built | 9 |
+| Data tests passed | 7 |
+| Warnings | 0 |
+| Errors | 0 |
+| Skipped nodes | 0 |
+
+Independent reconciliation was also performed on the analytical outputs, including funnel metrics, cohort retention, product performance, and product opportunity rankings.
+
+The detailed validation evidence is available in:
+
+`reports/modernization_reconciliation.md`
+
+## 9. Power BI Dashboard
+
+The modernized dashboard is available at:
+
+`Dashboard/Retailrocket_Modernized_Analytics.pbix`
+
+It contains four analytical pages.
+
+### Page 1 — Executive Overview
+
+Provides a high-level summary of product views, cart additions, purchases, conversion rates, the product funnel, cumulative conversion windows, and most-viewed products.
+
+### Page 2 — Product Performance Analysis
+
+Examines product engagement, best-selling products, conversion efficiency, and purchase-versus-conversion rankings.
+
+### Page 3 — Customer Cohort & Retention Analysis
+
+Explores monthly cohort retention patterns, retention trends by cohort age, and cohort sizes.
+
+### Page 4 — Product Conversion & Opportunity Analysis
+
+Identifies products with views but no purchases, products added to carts but not purchased, and patterns between product engagement and conversion.
+
+### Dashboard data sources
+
+The five CSV files imported into Power BI are stored in:
+
+`Dashboard/Retailrocket Modernized Analytics Data/`
+
+| File |
+|---|
+| `mart_cohort_retention.csv` |
+| `mart_conversion_time.csv` |
+| `mart_product_funnel.csv` |
+| `mart_product_opportunity.csv` |
+| `mart_product_performance.csv` |
+
+**Connection detail:** The current Power BI report uses exported CSV files from the Snowflake/dbt analytical marts. It does not use a live direct Snowflake connection.
+
+## 10. Repository Structure
 
 ```text
-Retailrocket-Product-Analytics/
+Retailrocket-Product-Analytics-Modernized/
 │
 ├── Dashboard/
-│   ├── Product Analysis Dashboard.pbix
-│   └── Dashboard Data/
-│       ├── cohort_retention.csv
-│       ├── conversion_time.csv
-│       ├── funnel_summary.csv
-│       ├── monthly_activity.csv
-│       └── product_performance.csv
+│   ├── Retailrocket_Modernized_Analytics.pbix
+│   └── Retailrocket Modernized Analytics Data/
+│       ├── mart_cohort_retention.csv
+│       ├── mart_conversion_time.csv
+│       ├── mart_product_funnel.csv
+│       ├── mart_product_opportunity.csv
+│       └── mart_product_performance.csv
 │
 ├── data/
 │   ├── raw/
 │   │   └── README.md
 │   └── processed/
 │       └── README.md
+│
+├── dbt/
+│   └── retailrocket_dbt/
+│       ├── dbt_project.yml
+│       ├── models/
+│       │   ├── staging/
+│       │   ├── intermediate/
+│       │   └── marts/
+│       └── tests/
 │
 ├── docs/
 │   ├── metric_dictionary.md
@@ -301,7 +365,8 @@ Retailrocket-Product-Analytics/
 │   └── 06_export_dashboard_data.ipynb
 │
 ├── reports/
-│   └── README.md
+│   ├── README.md
+│   └── modernization_reconciliation.md
 │
 ├── sql/
 │   ├── 02_product_funnel.sql
@@ -314,78 +379,81 @@ Retailrocket-Product-Analytics/
 └── README.md
 ```
 
-Large raw and processed datasets are excluded from version control. Their directory-level README files explain where the data belongs.
+The notebooks and standalone SQL scripts are retained as supporting analytical materials. The modernized transformation pipeline is maintained in the dbt project.
 
-## 9. Running the Project
+Raw source files, local credentials, generated dbt artifacts, and the Python virtual environment are excluded from version control.
+
+## 11. Running the Modernized Pipeline
 
 ### Prerequisites
 
-- Python 3.10 or later.
-- Jupyter Notebook or JupyterLab.
-- PostgreSQL.
+- Python, where required for supporting notebooks and export workflows.
+- Snowflake account and an accessible warehouse.
+- dbt Core.
+- dbt Snowflake adapter.
 - Power BI Desktop.
-- The Retailrocket dataset downloaded from its original source.
 
-### Python environment
+### Snowflake setup
 
-Create and activate a virtual environment, then install the required libraries:
+Load the Retailrocket event dataset into the expected Snowflake source table:
+
+`RETAILROCKET_ANALYTICS.LANDING.EVENTS_RAW`
+
+The source configuration is defined in the dbt project.
+
+### dbt setup
+
+Configure your local dbt profile with Snowflake credentials. Keep credentials in the local dbt profiles configuration and do not commit them to GitHub.
+
+Navigate to the dbt project directory:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install pandas numpy sqlalchemy psycopg2-binary jupyter
+cd dbt/retailrocket_dbt
 ```
 
-Additional dependencies may be needed depending on your local environment.
+Check the Snowflake connection:
 
-### Dataset placement
-
-Place the downloaded source files in:
-
-```text
-data/raw/
+```powershell
+dbt debug
 ```
 
-Expected files:
+Build the analytical models and execute their configured tests:
 
-```text
-events.csv
-item_properties_part1.csv
-item_properties_part2.csv
-category_tree.csv
+```powershell
+dbt build
 ```
 
-### Notebook execution
-
-Run the notebooks in this order:
-
-1. `01_dataset_inspection.ipynb`
-2. `02_data_cleaning.ipynb`
-3. `06_export_dashboard_data.ipynb`
-
-Notebook 06 requires a PostgreSQL database named `retailrocket_analytics` containing the relevant analytical tables and SQL-compatible structure.
-
-Database setup and raw-data loading must be completed separately before executing the SQL analysis and export workflow.
-
-### SQL analysis
-
-Execute the SQL scripts against the PostgreSQL analytical database in the order required by the analysis.
+The Snowflake database, schema, warehouse, and profile settings must match your local environment.
 
 ### Power BI
 
-Open `Dashboard/Product Analysis Dashboard.pbix`.
+Open:
 
-If prompted, configure the data source paths to the dashboard CSV files included in the repository.
+`Dashboard/Retailrocket_Modernized_Analytics.pbix`
 
-## 10. Data Attribution and Usage
+The report uses the five exported mart CSVs. When reproducing the dashboard with newly generated data, update the file paths to the corresponding exported mart files.
 
-The project uses the Retailrocket E-commerce Dataset published on Kaggle:
+**Cost consideration:** Suspend the Snowflake warehouse when it is no longer required.
 
-https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset
+## 12. Methodological Limitations
 
-The dataset is associated with REES46. Refer to the original dataset page for its current licence, attribution requirements, and permitted use.
+1. **Visitor–product pair grain:** Funnel rates use visitor–product pairs, not distinct visitors.
+2. **Observed event sequence:** The funnel requires view → add-to-cart → transaction events for the same visitor–product pair.
+3. **No maximum conversion window:** The sequential funnel does not impose a maximum elapsed time between qualifying events. Long intervals may be included.
+4. **Cohort definition:** First observed activity is used because actual signup dates are unavailable.
+5. **Retention interpretation:** Any recorded event qualifies as activity; retention does not necessarily mean repeat purchasing.
+6. **Incomplete follow-up:** The latest observed cohorts may not have complete future retention periods.
+7. **Missing business context:** The event analysis does not establish acquisition channel, device, customer demographics, revenue, profit, average order value, or customer lifetime value.
+8. **No causal inference:** The analysis identifies observed behavioural patterns, not proven causes of customer behaviour.
 
-Raw dataset files are not redistributed in this repository.
+## 13. Dataset Attribution and License
 
+This project uses the [Retailrocket E-commerce Dataset](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset).
 
-*This project is intended for analytical and educational purposes. Findings represent patterns observed in the available dataset and should be interpreted in light of the stated methodological limitations.*
+The dataset is licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. Attribution, non-commercial use, and applicable share-alike requirements must be respected when using or distributing the dataset and derivatives.
+
+Raw dataset files are not redistributed in this repository. Refer to the original dataset page for the source and license information.
+
+---
+
+*This project is intended for educational and analytical purposes. All findings represent patterns observed in the available dataset and should be interpreted within the stated methodological limitations.*

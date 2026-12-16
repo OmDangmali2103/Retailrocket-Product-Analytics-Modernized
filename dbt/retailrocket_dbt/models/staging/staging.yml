@@ -1,0 +1,35 @@
+
+version: 2
+
+models:
+  - name: stg_events
+    description: >
+      Cleaned Retailrocket event data with exact duplicate
+      records removed and Unix timestamps converted.
+
+    columns:
+      - name: event_timestamp_ms
+        tests:
+          - not_null
+
+      - name: event_timestamp
+        tests:
+          - not_null
+
+      - name: visitor_id
+        tests:
+          - not_null
+
+      - name: event
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - view
+                  - addtocart
+                  - transaction
+
+      - name: item_id
+        tests:
+          - not_null

@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: retailrocket_landing
+    description: Raw Retailrocket clickstream data loaded into Snowflake.
+    database: RETAILROCKET_ANALYTICS
+    schema: LANDING
+    tables:
+      - name: EVENTS_RAW
+        description: One-time historical batch load of raw clickstream events (2,756,101 rows).

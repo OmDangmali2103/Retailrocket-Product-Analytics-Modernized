@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+**/profiles.yml
+**/profiles.yaml
+
+# Raw datasets
+/data/raw/*
+!/data/raw/README.md
+/archive/
+
+# Local processed datasets
+/data/processed/*
+!/data/processed/README.md
+
+# dbt generated files
+**/target/
+**/dbt_packages/
+**/logs/
+
+# Runtime logs
+/logs/
+*.log
+
+# Previous dashboard exports and original dashboard
+/Dashboard/Product Analysis Dashboard Data/
+/Dashboard/Product Analysis Dashboard.pbix
+
+# Temporary and unnecessary files
+*_temp.csv
+/PROJECT 1 - PRODUCT ANALYSIS.zip

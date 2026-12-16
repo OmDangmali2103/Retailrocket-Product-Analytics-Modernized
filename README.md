@@ -6,6 +6,18 @@ The project analyses the [Retailrocket E-commerce Dataset](https://www.kaggle.co
 
 ---
 
+
+
+## Project Lineage
+
+This repository is the modernized continuation of my original Retailrocket Product Analytics project.
+
+**Original project:** [Retailrocket Product Analytics](https://github.com/OmDangmali2103/Retailrocket-Product-Analytics)
+
+The original repository is preserved separately and contains the initial analytics implementation. This repository extends that work with a modernized analytical pipeline using Snowflake and dbt Core, along with a redesigned Power BI dashboard and validated analytical marts.
+
+
+
 ## 1. Project Overview
 
 E-commerce businesses need to understand how customers interact with products, where potential customers drop out of the purchasing journey, how long conversions take, and whether customers return over time.
